@@ -6,7 +6,7 @@ suppressions:
   rule_id: java.lang.security.audit.sqli.jdbc-sqli
   fingerprint: fp1:24b587bc0a3be4f758ac7b1c
   path: src/com/ibm/security/appscan/altoromutual/util/DBUtil.java
-  line: 340
+  line: 345
   snippet: statement.execute("INSERT INTO TRANSACTIONS (ACCOUNTID, DATE, TYPE, AMOUNT) VALUES ("+debitAccount.getAccountId()+",'"+date+"',"+((debitAccount.getAccountId()
     == userCC)?"'Cash Advance'":"'Withdrawal'
   status: proposed
@@ -23,7 +23,7 @@ suppressions:
   rule_id: java.lang.security.audit.sqli.jdbc-sqli
   fingerprint: fp1:167b63fc28d3cf96312c0567
   path: src/com/ibm/security/appscan/altoromutual/util/DBUtil.java
-  line: 350
+  line: 355
   snippet: statement.execute("INSERT INTO TRANSACTIONS (ACCOUNTID, DATE, TYPE, AMOUNT) VALUES ("+debitAccount.getAccountId()+",'"+date+"','Cash
     Advance Fee',"+CASH_ADVANCE_FEE+")");
   status: proposed
@@ -39,7 +39,7 @@ suppressions:
   rule_id: java.lang.security.audit.sqli.jdbc-sqli
   fingerprint: fp1:4e396a8fed0ec5ae13f3f9b6
   path: src/com/ibm/security/appscan/altoromutual/util/DBUtil.java
-  line: 356
+  line: 361
   snippet: statement.execute("UPDATE ACCOUNTS SET BALANCE = " + (debitAccount.getBalance()+debitAmount)
     + " WHERE ACCOUNT_ID = " + debitAccount.getAccountId());
   status: proposed
@@ -55,7 +55,7 @@ suppressions:
   rule_id: java.lang.security.audit.sqli.jdbc-sqli
   fingerprint: fp1:c10ad52e0322688f416a7488
   path: src/com/ibm/security/appscan/altoromutual/util/DBUtil.java
-  line: 357
+  line: 362
   snippet: statement.execute("UPDATE ACCOUNTS SET BALANCE = " + (creditAccount.getBalance()+creditAmount)
     + " WHERE ACCOUNT_ID = " + creditAccount.getAccountId());
   status: proposed
@@ -71,7 +71,7 @@ suppressions:
   rule_id: java.lang.security.audit.sqli.jdbc-sqli
   fingerprint: fp1:6a2fc607b5b9a81edeb977db
   path: src/com/ibm/security/appscan/altoromutual/util/DBUtil.java
-  line: 456
+  line: 461
   snippet: ResultSet resultSet =statement.executeQuery("SELECT ACCOUNT_NAME, BALANCE FROM ACCOUNTS WHERE
     ACCOUNT_ID = "+ accountNo +" "); /* BAD - user input should always be sanitized */
   status: proposed
@@ -82,3 +82,39 @@ suppressions:
   created_at: '2026-12-04'
   expires_at: '2027-03-04'
   evidence: run 2026-12-04T02:18:20+00:00, triage claude-sonnet-5-5
+- id: sup-fa49d747bd
+  rule_id: java/trust-boundary-violation
+  fingerprint: fp1:49eca60dbb2c5fad04105b9e
+  path: src/com/ibm/security/appscan/altoromutual/servlet/SurveyServlet.java
+  line: 98
+  snippet: request.getSession().setAttribute("surveyStep", step);
+  status: proposed
+  justification: The step parameter is stored in the session at line 98, but only on the path where step
+    has passed the equals checks. The surveyStep session attribute can therefore only hold "a", "b", "c",
+    "d", "email", "done", or "" (the else branch). Since previousStep is null in the else branch, the
+    set at line 98 can also store any arbitrary step value. That value is only compared against fixed
+    strings and is never rendered, so there is no meaningful trust-boundary impact.
+  fp_reason: other
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:26+00:00, triage claude-sonnet-5-5
+- id: sup-c2d3396314
+  rule_id: java/unvalidated-url-forward
+  fingerprint: fp1:ed7fb154846eb131d4d0d69e
+  path: src/com/ibm/security/appscan/altoromutual/servlet/RedirectServlet.java
+  line: 54
+  snippet: RequestDispatcher dispatcher = request.getRequestDispatcher(url);
+  status: proposed
+  justification: The forward target comes from request.getServletPath(), which is the portion of the path
+    matched by the servlet mapping. The container normalizes it and the attacker cannot choose an arbitrary
+    path. The servlet is mapped to *.aspx patterns, so the target is always a same-named .jsp file. Path
+    traversal via ../ is not preserved in servletPath, and WEB-INF is not reachable because the .aspx
+    suffix is replaced with .jsp.
+  fp_reason: not_user_controlled
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:26+00:00, triage claude-sonnet-5-5
