@@ -10,6 +10,14 @@ closed:
     changes state is defined i'
   closed_at: '2026-12-04'
   expires_at: '2027-02-02'
+- target: author:codeql:F79
+  digest: 75a098c3969e7fbf
+  reason: 'author: not feasible - Most of the confirmed findings are output sinks in JSP scriptlets (<%=
+    %>, out.print) in admin.jsp, feedbackReview.jsp, balance.jsp, customize.jsp, queryxpath.jsp, transaction.jsp,
+    transfer.jsp, feedbacksuccess.jsp, index.jsp, login.jsp, search.jsp and subscribe.jsp. The CodeQL
+    Java extractor does n'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
 - target: tune:java.lang.security.audit.sqli.jdbc-sqli
   digest: d055fc77fa5859a6
   reason: 'proposer: not tunable - The remaining false positives cannot be removed without risking true
@@ -26,3 +34,19 @@ closed:
     cast) are plain declaration'
   closed_at: '2026-12-04'
   expires_at: '2027-02-02'
+- target: tune:java/trust-boundary-violation
+  digest: fa49d747bd6a8a36
+  reason: 'proposer: not tunable - The value stored at line 98 is the raw, user-controlled `step` request
+    parameter. The triage itself admits that when `previousStep` is null, any arbitrary `step` value reaches
+    `setAttribute`. The `equals` checks only choose which content to render and do not constrain the stored
+    value. So this is a'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
+- target: tune:java/unvalidated-url-forward
+  digest: c2d339631458adae
+  reason: 'proposer: not tunable - The only false positive is a flow from request.getServletPath() into
+    getRequestDispatcher(). The triage argument depends on facts the query cannot see: the servlet''s
+    *.aspx mapping and the suffix rewrite to .jsp. getServletPath() reflects the request path. Under extension
+    mappings or the default ''/'''
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'

@@ -1,0 +1,29 @@
+rules:
+- id: ouroborosast.open-redirect-request-param-sendredirect
+  languages:
+  - generic
+  severity: ERROR
+  message: A request parameter is passed to response.sendRedirect() without an allow-list or same-origin
+    check. An attacker can craft a link that sends users to a malicious site, enabling phishing or credential
+    theft. Fix this by redirecting only to fixed, server-side known paths or hosts. For example, map the
+    parameter to a list of allowed destinations, or require a relative path and reject absolute URLs and
+    scheme-relative URLs.
+  metadata:
+    cwe:
+    - 'CWE-601: URL Redirection to Untrusted Site (''Open Redirect'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: HIGH
+    impact: MEDIUM
+    technology:
+    - java
+    - jsp
+    - servlet
+    references:
+    - https://cwe.mitre.org/data/definitions/601.html
+    - https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+  pattern-either:
+  - pattern-regex: response\.sendRedirect\(\s*request\.getParameter\(
+  - pattern-regex: (\w+)\s*=\s*request\.getParameter\([^)]*\)\s*;[\s\S]{0,800}?response\.sendRedirect\(\s*\1\s*\)
